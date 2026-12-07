@@ -708,6 +708,71 @@ button.peligro:hover { background: rgba(248, 113, 113, 0.18); transform: scale(1
 }
 .fecha-limpiar:hover { background: rgba(248, 113, 113, 0.25); }
 
+/* ============ Ticket impreso (80 mm) ============ */
+#zona-impresion { display: none; }
+
+@media print {
+  @page { margin: 0; }
+  * { transition: none !important; animation: none !important; }
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+    height: auto !important;
+  }
+  body.imprimiendo > *:not(#zona-impresion) { display: none !important; }
+  body.imprimiendo #zona-impresion { display: block !important; }
+}
+
+.t-ticket {
+  width: 72mm;              /* área imprimible típica del papel de 80 mm */
+  padding: 3mm 2mm 6mm;
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #000;
+  background: #fff;
+}
+.t-centro { text-align: center; }
+.t-negocio { font-size: 17px; font-weight: 700; margin-bottom: 2px; text-transform: uppercase; }
+.t-linea { border-top: 1px dashed #000; margin: 6px 0; }
+.t-fila { display: flex; justify-content: space-between; gap: 8px; }
+.t-fila b { text-align: right; word-break: break-word; }
+.t-tabla { width: 100%; border-collapse: collapse; }
+.t-tabla td { padding: 2px 0; vertical-align: top; color: #000; border: none; font-size: 12px; }
+.t-serv { padding-right: 6px; }
+.t-precio { text-align: right; white-space: nowrap; }
+.t-total { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; }
+.t-mensaje { margin-top: 4px; }
+
+/* Vista previa del ticket en la configuración */
+.ticket-preview {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(2, 6, 23, 0.35);
+  border: 1px solid var(--vidrio-borde);
+  overflow-x: auto;
+}
+.ticket-preview .t-ticket { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); border-radius: 4px; }
+:root[data-tema='claro'] .ticket-preview { background: rgba(22, 50, 84, 0.06); }
+
+.acciones-ticket { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+
+button.icono-accion {
+  background: rgba(34, 211, 238, 0.08);
+  color: var(--acento);
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  transition: all 0.22s;
+}
+button.icono-accion:hover { background: rgba(34, 211, 238, 0.18); transform: scale(1.06); }
+
 .boton-excel { border-color: rgba(52, 211, 153, 0.35); }
 .boton-excel svg { color: var(--verde); }
 .boton-excel:hover { border-color: var(--verde); background: rgba(52, 211, 153, 0.1); }

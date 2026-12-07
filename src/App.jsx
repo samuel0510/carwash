@@ -18,7 +18,7 @@ const VISTAS = [
 const SUBTITULOS = {
   ticket: 'Registra el servicio del cliente y asigna la estación con reparto equitativo.',
   estaciones: 'Tickets y montos por estación para calcular el pago de cada empleado.',
-  servicios: 'Administra los tipos de servicio, precios y las estaciones con su empleado.',
+  servicios: 'Administra los servicios, precios, estaciones y los datos del ticket impreso.',
   historial: 'Consulta y busca todos los tickets registrados.',
   nube: 'Conecta la app a una base de datos Supabase para compartir datos entre dispositivos.'
 };

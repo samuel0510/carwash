@@ -3,8 +3,10 @@ import {
   getConfig, getSupabase, cargarDesdeSupabase,
   reemplazarTabla, filaServicio, filaEstacion
 } from './supabaseClient.js';
+import { NEGOCIO_POR_DEFECTO } from './imprimir.js';
 
 const STORAGE_KEY = 'carwash-data-v1';
+const NEGOCIO_KEY = 'carwash-negocio';
 
 const initialData = () => ({
   estaciones: [
@@ -68,6 +70,21 @@ export function useCarwashStore() {
   const [modoNube, setModoNube] = useState(() => !!getConfig());
   const [errorNube, setErrorNube] = useState(null);
   const [cargandoNube, setCargandoNube] = useState(false);
+  const [negocio, setNegocio] = useState(() => {
+    try {
+      const raw = localStorage.getItem(NEGOCIO_KEY);
+      if (raw) return { ...NEGOCIO_POR_DEFECTO, ...JSON.parse(raw) };
+    } catch { /* ignorar */ }
+    return { ...NEGOCIO_POR_DEFECTO };
+  });
+
+  const actualizarNegocio = useCallback((cambios) => {
+    setNegocio((n) => {
+      const nuevo = { ...n, ...cambios };
+      try { localStorage.setItem(NEGOCIO_KEY, JSON.stringify(nuevo)); } catch { /* ignorar */ }
+      return nuevo;
+    });
+  }, []);
 
   const recargarDesdeNube = useCallback(async () => {
     if (!getConfig()) return;
@@ -108,8 +125,8 @@ export function useCarwashStore() {
       const nuevoId = d.contadorTickets + 1;
       const fila = {
         id: nuevoId,
-        fecha: new Date().toISOString(),
         ...ticket,
+        fecha: ticket.fecha || new Date().toISOString(),
         servicios: ticket.servicios.map((s) => ({ ...s }))
       };
       const sb = getSupabase();
@@ -167,6 +184,7 @@ export function useCarwashStore() {
 
   return {
     data, plataforma,
+    negocio, actualizarNegocio,
     modoNube, errorNube, cargandoNube,
     recargarDesdeNube,
     activarNube: () => setModoNube(true),

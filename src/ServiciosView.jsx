@@ -1,5 +1,63 @@
 import React, { useState } from 'react';
-import { IconoSpray, IconoEstacion, IconoPapelera, IconoMas } from './Icons.jsx';
+import { IconoSpray, IconoEstacion, IconoPapelera, IconoMas, IconoImpresora } from './Icons.jsx';
+import { htmlTicket, imprimirTicket } from './imprimir.js';
+
+const TICKET_EJEMPLO = {
+  id: 123,
+  fecha: new Date().toISOString(),
+  estacionId: 2,
+  estacionEmpleado: 'Lavador 2',
+  placa: 'ABC-123',
+  cliente: 'Cliente de prueba',
+  servicios: [
+    { nombre: 'Lavado Básico', precio: 150 },
+    { nombre: 'Encerado', precio: 400 }
+  ],
+  precio: 550
+};
+
+function DatosNegocio({ store }) {
+  const { negocio, actualizarNegocio } = store;
+  const campo = (clave, etiqueta, placeholder) => (
+    <div className="campo">
+      <label>{etiqueta}</label>
+      <input
+        value={negocio[clave] || ''}
+        placeholder={placeholder}
+        onChange={(e) => actualizarNegocio({ [clave]: e.target.value })}
+      />
+    </div>
+  );
+
+  return (
+    <div className="tarjeta">
+      <h3>
+        <span className="con-icono"><IconoImpresora width={16} height={16} /></span>
+        Ticket impreso — datos del negocio
+      </h3>
+      <div className="dos-col">
+        <div>
+          {campo('nombre', 'Nombre del negocio', 'CarWash')}
+          {campo('direccion', 'Dirección', 'Calle, número, ciudad')}
+          <div className="fila-doble">
+            {campo('telefono', 'Teléfono', '809-000-0000')}
+            {campo('rnc', 'RNC / NIT (opcional)', '')}
+          </div>
+          {campo('mensaje', 'Mensaje al pie', '¡Gracias por su visita!')}
+          <button type="button" className="secundario" onClick={() => imprimirTicket(TICKET_EJEMPLO, negocio)}>
+            <IconoImpresora width={15} height={15} />
+            Imprimir ticket de prueba
+          </button>
+          <small className="ayuda">
+            Formato para impresora térmica de 80 mm. En la ventana de impresión elige la impresora de tickets,
+            o "Guardar como PDF" para enviarlo por WhatsApp. Estos datos se guardan en este dispositivo.
+          </small>
+        </div>
+        <div className="ticket-preview" dangerouslySetInnerHTML={{ __html: htmlTicket(TICKET_EJEMPLO, negocio) }} />
+      </div>
+    </div>
+  );
+}
 
 export default function ServiciosView({ store }) {
   const { data, actualizarServicios, actualizarEstaciones } = store;
@@ -52,6 +110,7 @@ export default function ServiciosView({ store }) {
   };
 
   return (
+    <>
     <div className="dos-col">
       <div className="tarjeta">
         <h3>
@@ -127,5 +186,7 @@ export default function ServiciosView({ store }) {
         </form>
       </div>
     </div>
+    <DatosNegocio store={store} />
+    </>
   );
 }

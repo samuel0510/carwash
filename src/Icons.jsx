@@ -88,6 +88,15 @@ export const IconoEstacion = (p) => (
   </svg>
 );
 
+export const IconoImpresora = (p) => (
+  <svg {...base(p)}>
+    <path d="M7 8V3.5h10V8" />
+    <rect x="3.5" y="8" width="17" height="8.5" rx="2" />
+    <path d="M7 13.5h10V21H7z" />
+    <path d="M17 11h.01" strokeWidth="2.4" />
+  </svg>
+);
+
 export const IconoCalendario = (p) => (
   <svg {...base(p)}>
     <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />

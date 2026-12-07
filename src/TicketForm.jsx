@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { estacionSugerida } from './store.js';
-import { IconoSpray, IconoEstacion, IconoDinero, IconoCheck, IconoMas, IconoSparkle, IconoX } from './Icons.jsx';
+import { IconoSpray, IconoEstacion, IconoDinero, IconoCheck, IconoMas, IconoSparkle, IconoX, IconoImpresora } from './Icons.jsx';
+import { imprimirTicket } from './imprimir.js';
 
 export default function TicketForm({ store }) {
   const { data, agregarTicket } = store;
@@ -35,7 +36,8 @@ export default function TicketForm({ store }) {
       return;
     }
     const detalles = elegidos.map((s) => ({ id: s.id, nombre: s.nombre, precio: s.precio, duracion: s.duracion ?? null }));
-    agregarTicket({
+    const nuevo = {
+      fecha: new Date().toISOString(),
       servicios: detalles,
       servicioId: detalles[0].id,
       servicioNombre: detalles.map((d) => d.nombre).join(' + '),
@@ -44,10 +46,12 @@ export default function TicketForm({ store }) {
       estacionEmpleado: estacion.empleado,
       placa: placa.trim(),
       cliente: cliente.trim()
-    });
+    };
+    agregarTicket(nuevo);
     setMensaje({
       tipo: 'ok',
-      texto: `Ticket #${data.contadorTickets + 1} — ${detalles.map((d) => d.nombre).join(' + ')} — $${total} — Estación ${estacion.id} (${estacion.empleado})`
+      texto: `Ticket #${data.contadorTickets + 1} — ${detalles.map((d) => d.nombre).join(' + ')} — $${total} — Estación ${estacion.id} (${estacion.empleado})`,
+      ticket: { id: data.contadorTickets + 1, ...nuevo }
     });
     setElegidos([]);
     setEstacionId('');
@@ -165,6 +169,14 @@ export default function TicketForm({ store }) {
           <div className={mensaje.tipo === 'ok' ? 'alerta ok' : 'alerta error'}>
             {mensaje.tipo === 'ok' ? <IconoCheck width={18} height={18} /> : <IconoX width={18} height={18} />}
             {mensaje.texto}
+          </div>
+        )}
+        {mensaje?.ticket && (
+          <div className="acciones-ticket">
+            <button type="button" className="secundario" onClick={() => imprimirTicket(mensaje.ticket, store.negocio)}>
+              <IconoImpresora width={16} height={16} />
+              Imprimir ticket #{mensaje.ticket.id}
+            </button>
           </div>
         )}
       </div>
