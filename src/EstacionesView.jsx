@@ -2,6 +2,19 @@ import React, { useState, useMemo } from 'react';
 import { resumenPorEstacion } from './store.js';
 import { IconoGrafica, IconoDescargar, IconoDinero, IconoEstacion, IconoTicket, IconoHistorial } from './Icons.jsx';
 
+// Hace que el calendario se abra al hacer clic en cualquier parte del campo
+function CampoFecha({ etiqueta, valor, cambiar }) {
+  return (
+    <span className="fecha-caja" onClick={(e) => {
+      const inp = e.currentTarget.querySelector('input');
+      if (inp) try { inp.showPicker(); } catch { /* ignorar */ }
+    }}>
+      <label>{etiqueta}</label>
+      <input type="date" value={valor} onChange={(e) => cambiar(e.target.value)} onClick={(e) => e.stopPropagation()} />
+    </span>
+  );
+}
+
 export default function EstacionesView({ store, resumenHoy }) {
   const { data } = store;
   const [desde, setDesde] = useState('');
@@ -60,28 +73,39 @@ export default function EstacionesView({ store, resumenHoy }) {
         </h3>
 
         <div className="filtros">
-          <label>Desde <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} /></label>
-          <label>Hasta <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} /></label>
+          <CampoFecha etiqueta="Desde" valor={desde} cambiar={setDesde} />
+          <CampoFecha etiqueta="Hasta" valor={hasta} cambiar={setHasta} />
           <button className="secundario" onClick={() => { setDesde(''); setHasta(''); }}>
             <IconoHistorial width={15} height={15} />
             Todo el historial
           </button>
           <label>
             Comisión:
-            <select value={modoComision} onChange={(e) => { setModoComision(e.target.value); setTarifa(e.target.value === 'porcentaje' ? 10 : 10); }}>
+            <select value={modoComision} onChange={(e) => setModoComision(e.target.value)}>
               <option value="porcentaje">Porcentaje del monto</option>
               <option value="fijo">Monto fijo por ticket</option>
             </select>
           </label>
-          <label>
-            {modoComision === 'porcentaje' ? (
-              <><b style={{ color: 'var(--ambar)' }}>{tarifa}%</b>
-              <input type="range" min="0" max="100" value={tarifa} onChange={(e) => setTarifa(Number(e.target.value))} /></>
-            ) : (
-              <><b style={{ color: 'var(--ambar)' }}>${tarifa}</b>
-              <input type="range" min="0" max="200" value={tarifa} onChange={(e) => setTarifa(Number(e.target.value))} /></>
-            )}
-          </label>
+          <span className="tarifa-caja">
+            <input
+              className="tarifa-num"
+              type="number"
+              min="0"
+              max={modoComision === 'porcentaje' ? 100 : 500}
+              value={tarifa}
+              onChange={(e) => setTarifa(Math.max(0, Number(e.target.value) || 0))}
+            />
+            <b style={{ color: 'var(--ambar)' }}>
+              {modoComision === 'porcentaje' ? '%' : '$'}
+            </b>
+            <input
+              type="range"
+              min="0"
+              max={modoComision === 'porcentaje' ? 100 : 500}
+              value={tarifa}
+              onChange={(e) => setTarifa(Number(e.target.value))}
+            />
+          </span>
           <button className="secundario" onClick={exportarCSV}>
             <IconoDescargar width={15} height={15} />
             Exportar CSV
