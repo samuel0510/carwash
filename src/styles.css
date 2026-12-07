@@ -727,11 +727,12 @@ button.peligro:hover { background: rgba(248, 113, 113, 0.18); transform: scale(1
     height: auto !important;
   }
   body.imprimiendo > *:not(#zona-impresion) { display: none !important; }
-  body.imprimiendo #zona-impresion { display: block !important; }
+  body.imprimiendo #zona-impresion { display: block !important; width: 100%; }
 }
 
 .t-ticket {
   width: 72mm;              /* área imprimible típica del papel de 80 mm */
+  margin: 0 auto;           /* centrado: 4 mm libres a cada lado en la página de 80 mm */
   padding: 3mm 2mm 6mm;
   font-family: 'Courier New', Consolas, monospace;
   font-size: 13px;

@@ -81,6 +81,19 @@ app.whenReady().then(async () => {
   });
   fs.writeFileSync(path.join(raiz, 'prueba-ticket.pdf'), pdf);
 
+  // Verifica el centrado en una página de 80 mm (302 px a 96 dpi)
+  win.setContentSize(Math.round((80 * 96) / 25.4), 900);
+  await win.webContents.debugger.attach('1.3');
+  await win.webContents.debugger.sendCommand('Emulation.setEmulatedMedia', { media: 'print' });
+  await new Promise((r) => setTimeout(r, 300));
+  const margenes = await win.webContents.executeJavaScript(`(() => {
+    const t = document.querySelector('.t-ticket').getBoundingClientRect();
+    const mm = (px) => (px * 25.4 / 96).toFixed(1);
+    return 'izq=' + mm(t.left) + 'mm der=' + mm(document.documentElement.clientWidth - t.right) + 'mm';
+  })()`);
+  win.webContents.debugger.detach();
+  console.log('Margenes en 80 mm: ' + margenes);
+
   fs.unlinkSync(tmp);
   console.log('OK png y pdf generados');
   app.quit();
