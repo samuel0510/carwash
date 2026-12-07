@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { IconoSpray, IconoEstacion, IconoPapelera, IconoMas, IconoImpresora } from './Icons.jsx';
-import { htmlTicket, imprimirTicket } from './imprimir.js';
+import { IconoSpray, IconoEstacion, IconoPapelera, IconoMas, IconoImpresora, IconoCompartir } from './Icons.jsx';
+import { htmlTicket, imprimirTicket, compartirTicket } from './imprimir.js';
 
 const TICKET_EJEMPLO = {
   id: 123,
@@ -44,13 +44,19 @@ function DatosNegocio({ store }) {
             {campo('rnc', 'RNC / NIT (opcional)', '')}
           </div>
           {campo('mensaje', 'Mensaje al pie', '¡Gracias por su visita!')}
-          <button type="button" className="secundario" onClick={() => imprimirTicket(TICKET_EJEMPLO, negocio)}>
-            <IconoImpresora width={15} height={15} />
-            Imprimir ticket de prueba
-          </button>
+          <div className="acciones-ticket" style={{ marginTop: 0 }}>
+            <button type="button" className="secundario" onClick={() => imprimirTicket(TICKET_EJEMPLO, negocio)}>
+              <IconoImpresora width={15} height={15} />
+              Imprimir ticket de prueba
+            </button>
+            <button type="button" className="secundario" onClick={() => compartirTicket(TICKET_EJEMPLO, negocio)}>
+              <IconoCompartir width={15} height={15} />
+              Compartir de prueba
+            </button>
+          </div>
           <small className="ayuda">
-            Formato para impresora térmica de 80 mm. En la ventana de impresión elige la impresora de tickets,
-            o "Guardar como PDF" para enviarlo por WhatsApp. Estos datos se guardan en este dispositivo.
+            "Imprimir" es para la impresora térmica de 80 mm. "Compartir" crea una imagen del ticket para
+            enviarla por WhatsApp o guardarla (en PC se descarga). Estos datos se guardan en este dispositivo.
           </small>
         </div>
         <div className="ticket-preview" dangerouslySetInnerHTML={{ __html: htmlTicket(TICKET_EJEMPLO, negocio) }} />

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { IconoHistorial, IconoLupa, IconoPapelera, IconoImpresora } from './Icons.jsx';
-import { imprimirTicket } from './imprimir.js';
+import { IconoHistorial, IconoLupa, IconoPapelera, IconoImpresora, IconoCompartir } from './Icons.jsx';
+import { imprimirTicket, compartirTicket } from './imprimir.js';
 
 export default function HistorialView({ store }) {
   const { data, eliminarTicket } = store;
@@ -54,6 +54,9 @@ export default function HistorialView({ store }) {
                 <td style={{ whiteSpace: 'nowrap' }}>
                   <button className="icono-accion" onClick={() => imprimirTicket(t, store.negocio)} title="Imprimir ticket">
                     <IconoImpresora width={15} height={15} />
+                  </button>
+                  <button className="icono-accion" onClick={() => compartirTicket(t, store.negocio)} title="Compartir ticket (imagen)" style={{ marginLeft: 6 }}>
+                    <IconoCompartir width={15} height={15} />
                   </button>
                   <button className="peligro" onClick={() => eliminarTicket(t.id)} title="Eliminar ticket" style={{ marginLeft: 6 }}>
                     <IconoPapelera width={15} height={15} />

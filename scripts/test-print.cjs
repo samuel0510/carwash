@@ -94,6 +94,16 @@ app.whenReady().then(async () => {
   win.webContents.debugger.detach();
   console.log('Margenes en 80 mm: ' + margenes);
 
+  // Imagen para compartir: se ejecuta el mismo código de src/imprimir.js dentro de la página
+  const fuente = fs.readFileSync(path.join(raiz, 'src', 'imprimir.js'), 'utf-8').replace(/^export /gm, '');
+  const dataUrl = await win.webContents.executeJavaScript(`(async () => {
+    ${fuente}
+    const blob = await imagenTicket(${JSON.stringify(ticket)}, ${JSON.stringify(negocio)});
+    return await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+  })()`);
+  fs.writeFileSync(path.join(raiz, 'prueba-compartir.png'), Buffer.from(dataUrl.split(',')[1], 'base64'));
+  console.log('Imagen para compartir generada');
+
   fs.unlinkSync(tmp);
   console.log('OK png y pdf generados');
   app.quit();

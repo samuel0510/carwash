@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { estacionSugerida } from './store.js';
-import { IconoSpray, IconoEstacion, IconoDinero, IconoCheck, IconoMas, IconoSparkle, IconoX, IconoImpresora } from './Icons.jsx';
-import { imprimirTicket } from './imprimir.js';
+import { IconoSpray, IconoEstacion, IconoDinero, IconoCheck, IconoMas, IconoSparkle, IconoX, IconoImpresora, IconoCompartir } from './Icons.jsx';
+import { imprimirTicket, compartirTicket } from './imprimir.js';
 
 export default function TicketForm({ store }) {
   const { data, agregarTicket } = store;
@@ -176,6 +176,10 @@ export default function TicketForm({ store }) {
             <button type="button" className="secundario" onClick={() => imprimirTicket(mensaje.ticket, store.negocio)}>
               <IconoImpresora width={16} height={16} />
               Imprimir ticket #{mensaje.ticket.id}
+            </button>
+            <button type="button" className="secundario" onClick={() => compartirTicket(mensaje.ticket, store.negocio)}>
+              <IconoCompartir width={16} height={16} />
+              Compartir ticket
             </button>
           </div>
         )}
