@@ -1,0 +1,41 @@
+{
+  "name": "carwash-desktop",
+  "version": "1.0.0",
+  "description": "Sistema de gestión de car wash por estaciones",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "preview": "vite preview --host",
+    "dev:desktop": "node scripts/dev.js",
+    "build": "vite build",
+    "start": "electron .",
+    "dist": "vite build && electron-builder --win"
+  },
+  "build": {
+    "appId": "com.carwash.desktop",
+    "productName": "CarWash",
+    "files": [
+      "dist/**/*",
+      "electron/**/*"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "forceCodeSigning": false
+    },
+    "directories": {
+      "output": "release"
+    }
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8",
+    "vite": "^6.0.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "resedit": "^2.0.3"
+  }
+}
