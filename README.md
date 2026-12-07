@@ -3,6 +3,9 @@
 Aplicación de escritorio y web (Electron + React) para registrar servicios de car wash,
 asignar estaciones de lavado con reparto equitativo y calcular el pago por empleado.
 
+**🌐 Versión web en línea**: https://samuel0510.github.io/carwash/
+(se actualiza automáticamente con cada push a `main`)
+
 ## Cómo ejecutar
 
 - **Web (desarrollo)**: `npm install` y luego `npm run dev` → abre en el navegador.
