@@ -52,6 +52,21 @@ export function htmlTicket(ticket, negocio = NEGOCIO_POR_DEFECTO) {
   </div>`;
 }
 
+// Regla @page de 80 mm de ancho y el alto justo del ticket (más un margen para el corte)
+export function reglaPagina(altoPx) {
+  const altoMm = Math.ceil((altoPx * 25.4) / 96) + 8;
+  return `@page { size: 80mm ${altoMm}mm; margin: 0; }`;
+}
+
+// Mide el ticket fuera de pantalla para saber su alto real
+function medirAlto(zona) {
+  const prev = zona.getAttribute('style');
+  zona.setAttribute('style', 'display:block;position:absolute;left:-10000px;top:0;');
+  const alto = zona.getBoundingClientRect().height;
+  if (prev === null) zona.removeAttribute('style'); else zona.setAttribute('style', prev);
+  return alto;
+}
+
 let limpiezaPendiente = null;
 
 export function imprimirTicket(ticket, negocio) {
@@ -61,11 +76,16 @@ export function imprimirTicket(ticket, negocio) {
   zona.id = 'zona-impresion';
   zona.innerHTML = htmlTicket(ticket, negocio);
   document.body.appendChild(zona);
+
+  const estiloPagina = document.createElement('style');
+  estiloPagina.textContent = `@media print { ${reglaPagina(medirAlto(zona))} }`;
+  document.head.appendChild(estiloPagina);
   document.body.classList.add('imprimiendo');
 
   const limpiar = () => {
     document.body.classList.remove('imprimiendo');
     zona.remove();
+    estiloPagina.remove();
     window.removeEventListener('afterprint', limpiar);
     limpiezaPendiente = null;
   };

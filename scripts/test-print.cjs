@@ -13,7 +13,7 @@ app.whenReady().then(async () => {
   // El Node de Electron no detecta ESM en .js; se usa una copia temporal .mjs
   const modTmp = path.join(raiz, 'scripts', '_imprimir-tmp.mjs');
   fs.copyFileSync(path.join(raiz, 'src', 'imprimir.js'), modTmp);
-  const { htmlTicket } = await import('file:///' + modTmp.replace(/\\/g, '/'));
+  const { htmlTicket, reglaPagina } = await import('file:///' + modTmp.replace(/\\/g, '/'));
   fs.unlinkSync(modTmp);
 
   const ticket = {
@@ -50,6 +50,22 @@ app.whenReady().then(async () => {
   const win = new BrowserWindow({ show: false, width: 420, height: 900 });
   await win.loadFile(tmp);
 
+  // Igual que la app: mide el ticket e inyecta la regla @page con su alto real
+  // Misma técnica que medirAlto() en src/imprimir.js: mostrar fuera de pantalla y medir
+  const alto = await win.webContents.executeJavaScript(`(() => {
+    const z = document.querySelector('#zona-impresion');
+    z.setAttribute('style', 'display:block;position:absolute;left:-10000px;top:0;');
+    const h = z.getBoundingClientRect().height;
+    z.removeAttribute('style');
+    return h;
+  })()`);
+  if (!(alto > 100)) throw new Error('Alto medido inválido: ' + alto);
+  const regla = reglaPagina(alto);
+  await win.webContents.executeJavaScript(
+    `(() => { const s = document.createElement('style'); s.textContent = ${JSON.stringify('@media print { ' + regla + ' }')}; document.head.appendChild(s); })()`
+  );
+  console.log('Regla aplicada: ' + regla);
+
   win.webContents.debugger.attach('1.3');
   await win.webContents.debugger.sendCommand('Emulation.setEmulatedMedia', { media: 'print' });
   await new Promise((r) => setTimeout(r, 300));
@@ -57,8 +73,9 @@ app.whenReady().then(async () => {
   fs.writeFileSync(path.join(raiz, 'prueba-ticket.png'), img.toPNG());
   win.webContents.debugger.detach();
 
+  // preferCSSPageSize: usa el @page { size: 80mm auto } de la app, como hace el navegador
   const pdf = await win.webContents.printToPDF({
-    pageSize: { width: 80 / 25.4, height: 200 / 25.4 },
+    preferCSSPageSize: true,
     margins: { marginType: 'none' },
     printBackground: true
   });

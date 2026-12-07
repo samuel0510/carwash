@@ -712,7 +712,14 @@ button.peligro:hover { background: rgba(248, 113, 113, 0.18); transform: scale(1
 #zona-impresion { display: none; }
 
 @media print {
+  /* El tamaño exacto (80 mm × alto del ticket) lo inyecta imprimir.js */
   @page { margin: 0; }
+  body.imprimiendo #zona-impresion,
+  body.imprimiendo #zona-impresion * {
+    color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
   * { transition: none !important; animation: none !important; }
   html, body {
     background: #fff !important;
@@ -727,21 +734,22 @@ button.peligro:hover { background: rgba(248, 113, 113, 0.18); transform: scale(1
   width: 72mm;              /* área imprimible típica del papel de 80 mm */
   padding: 3mm 2mm 6mm;
   font-family: 'Courier New', Consolas, monospace;
-  font-size: 12px;
-  line-height: 1.35;
+  font-size: 13px;
+  font-weight: 600;        /* las térmicas imprimen tenue las letras finas */
+  line-height: 1.4;
   color: #000;
   background: #fff;
 }
 .t-centro { text-align: center; }
-.t-negocio { font-size: 17px; font-weight: 700; margin-bottom: 2px; text-transform: uppercase; }
-.t-linea { border-top: 1px dashed #000; margin: 6px 0; }
+.t-negocio { font-size: 19px; font-weight: 800; margin-bottom: 2px; text-transform: uppercase; }
+.t-linea { border-top: 1.5px dashed #000; margin: 6px 0; }
 .t-fila { display: flex; justify-content: space-between; gap: 8px; }
 .t-fila b { text-align: right; word-break: break-word; }
 .t-tabla { width: 100%; border-collapse: collapse; }
-.t-tabla td { padding: 2px 0; vertical-align: top; color: #000; border: none; font-size: 12px; }
+.t-tabla td { padding: 2px 0; vertical-align: top; color: #000; border: none; font-size: 13px; }
 .t-serv { padding-right: 6px; }
 .t-precio { text-align: right; white-space: nowrap; }
-.t-total { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; }
+.t-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; }
 .t-mensaje { margin-top: 4px; }
 
 /* Vista previa del ticket en la configuración */
