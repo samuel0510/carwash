@@ -27,7 +27,8 @@ create table if not exists tickets (
   estacion_id       int not null,
   estacion_empleado text,
   placa             text,
-  cliente           text
+  cliente           text,
+  detalles          jsonb
 );
 create index if not exists idx_tickets_fecha on tickets (fecha desc);
 create index if not exists idx_tickets_estacion on tickets (estacion_id);
@@ -67,3 +68,6 @@ on conflict (id) do nothing;
 insert into estaciones (id, empleado) values
   (1, 'Lavador 1'), (2, 'Lavador 2'), (3, 'Lavador 3'), (4, 'Lavador 4')
 on conflict (id) do nothing;
+
+-- Si ya habías creado la base antes de esta versión, ejecuta también:
+alter table tickets add column if not exists detalles jsonb;

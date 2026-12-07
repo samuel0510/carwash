@@ -6,6 +6,7 @@ export default function EstacionesView({ store, resumenHoy }) {
   const { data } = store;
   const [desde, setDesde] = useState('');
   const [hasta, setHasta] = useState('');
+  const [modoComision, setModoComision] = useState('porcentaje'); // 'porcentaje' | 'fijo'
   const [tarifa, setTarifa] = useState(10);
 
   const resumen = useMemo(
@@ -16,16 +17,25 @@ export default function EstacionesView({ store, resumenHoy }) {
   const totalGeneral = resumen.reduce((s, r) => s + r.monto, 0);
   const totalTickets = resumen.reduce((s, r) => s + r.cantidad, 0);
 
+  const comisionDe = (r) => (modoComision === 'porcentaje'
+    ? (r.monto * tarifa) / 100
+    : r.cantidad * tarifa);
+  const comisionTotal = (modoComision === 'porcentaje'
+    ? (totalGeneral * tarifa) / 100
+    : totalTickets * tarifa);
+  const etiquetaComision = modoComision === 'porcentaje' ? `${tarifa}% del monto` : `$${tarifa}/ticket`;
+
   const exportarCSV = async () => {
-    const cab = ['Estación', 'Empleado', 'Tickets', 'Monto ($)', 'Comisión', 'Detalle de servicios'];
+    const cab = ['Estación', 'Empleado', 'Tickets', 'Monto ($)', `Comisión (${etiquetaComision})`, 'Detalle de servicios'];
     const filas = resumen.map((r) => [
       `Estación ${r.id}`,
       r.empleado,
       r.cantidad,
       r.monto,
-      (tarifa / 100) * r.monto,
+      comisionDe(r).toFixed(2),
       Object.entries(r.porServicio).map(([n, c]) => `${n} x${c}`).join('; ')
     ]);
+    filas.push(['TOTAL', '', totalTickets, totalGeneral, comisionTotal.toFixed(2), '']);
     const csv = [cab, ...filas].map((f) => f.join(',')).join('\n');
     if (window.carwashAPI) {
       const r = await window.carwashAPI.exportCSV(csv, 'reporte-estaciones.csv');
@@ -57,8 +67,20 @@ export default function EstacionesView({ store, resumenHoy }) {
             Todo el historial
           </button>
           <label>
-            Comisión/ticket: <b style={{ color: 'var(--ambar)' }}>${tarifa}</b>
-            <input type="range" min="0" max="100" value={tarifa} onChange={(e) => setTarifa(Number(e.target.value))} />
+            Comisión:
+            <select value={modoComision} onChange={(e) => { setModoComision(e.target.value); setTarifa(e.target.value === 'porcentaje' ? 10 : 10); }}>
+              <option value="porcentaje">Porcentaje del monto</option>
+              <option value="fijo">Monto fijo por ticket</option>
+            </select>
+          </label>
+          <label>
+            {modoComision === 'porcentaje' ? (
+              <><b style={{ color: 'var(--ambar)' }}>{tarifa}%</b>
+              <input type="range" min="0" max="100" value={tarifa} onChange={(e) => setTarifa(Number(e.target.value))} /></>
+            ) : (
+              <><b style={{ color: 'var(--ambar)' }}>${tarifa}</b>
+              <input type="range" min="0" max="200" value={tarifa} onChange={(e) => setTarifa(Number(e.target.value))} /></>
+            )}
           </label>
           <button className="secundario" onClick={exportarCSV}>
             <IconoDescargar width={15} height={15} />
@@ -74,7 +96,7 @@ export default function EstacionesView({ store, resumenHoy }) {
                 <th>Empleado</th>
                 <th>Tickets</th>
                 <th>Monto</th>
-                <th>Comisión (${tarifa}/t)</th>
+                <th>Comisión</th>
                 <th>Servicios realizados</th>
               </tr>
             </thead>
@@ -85,7 +107,7 @@ export default function EstacionesView({ store, resumenHoy }) {
                   <td>{r.empleado}</td>
                   <td><b>{r.cantidad}</b></td>
                   <td className="monto-celda">${r.monto}</td>
-                  <td className="comision-celda">${r.cantidad * tarifa}</td>
+                  <td className="comision-celda">${comisionDe(r).toFixed(2)}</td>
                   <td className="detalle">
                     {Object.entries(r.porServicio).length === 0
                       ? '—'
@@ -97,14 +119,14 @@ export default function EstacionesView({ store, resumenHoy }) {
                 <td colSpan="2">TOTAL</td>
                 <td>{totalTickets}</td>
                 <td>${totalGeneral}</td>
-                <td>${totalTickets * tarifa}</td>
+                <td>${comisionTotal.toFixed(2)}</td>
                 <td />
               </tr>
             </tbody>
           </table>
         </div>
         <small className="ayuda">
-          Sin filtro de fechas se muestra todo el historial. La comisión se paga por ticket atendido.
+          Comisión actual: <b>{etiquetaComision}</b>. Sin filtro de fechas se muestra todo el historial.
         </small>
       </div>
 

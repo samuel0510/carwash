@@ -32,13 +32,26 @@ async function cargarLocal() {
   // En Electron con nube activa, el archivo local es solo caché
   if (api && !getConfig()) {
     const data = await api.load();
-    if (data) return data;
+    if (data) return normalizar(data);
   }
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) return normalizar(JSON.parse(raw));
   } catch { /* ignorar */ }
   return initialData();
+}
+
+// Garantiza que todo ticket tenga el arreglo de servicios (compatibilidad)
+function normalizar(data) {
+  return {
+    ...data,
+    tickets: (data.tickets || []).map((t) => ({
+      ...t,
+      servicios: (t.servicios && t.servicios.length)
+        ? t.servicios
+        : [{ id: t.servicioId, nombre: t.servicioNombre, precio: t.precio, duracion: null }]
+    }))
+  };
 }
 
 function guardarLocal(data) {
@@ -96,7 +109,8 @@ export function useCarwashStore() {
       const fila = {
         id: nuevoId,
         fecha: new Date().toISOString(),
-        ...ticket
+        ...ticket,
+        servicios: ticket.servicios.map((s) => ({ ...s }))
       };
       const sb = getSupabase();
       if (sb) {
@@ -109,7 +123,8 @@ export function useCarwashStore() {
           estacion_id: ticket.estacionId,
           estacion_empleado: ticket.estacionEmpleado,
           placa: ticket.placa,
-          cliente: ticket.cliente
+          cliente: ticket.cliente,
+          detalles: ticket.servicios
         }).then(({ error }) => {
           if (error) setErrorNube('No se pudo subir el ticket: ' + error.message);
         });
@@ -200,7 +215,9 @@ export function resumenPorEstacion(estaciones, tickets, desdeISO, hastaISO) {
     if (!fila) return;
     fila.cantidad += 1;
     fila.monto += t.precio;
-    fila.porServicio[t.servicioNombre] = (fila.porServicio[t.servicioNombre] || 0) + 1;
+    (t.servicios && t.servicios.length ? t.servicios : [{ nombre: t.servicioNombre }]).forEach((s) => {
+      fila.porServicio[s.nombre] = (fila.porServicio[s.nombre] || 0) + 1;
+    });
   });
   return filas;
 }

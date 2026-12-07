@@ -625,6 +625,43 @@ button.peligro:hover { background: rgba(248, 113, 113, 0.18); transform: scale(1
 }
 :root[data-tema='claro'] .sql-pre { background: rgba(22, 50, 84, 0.06); color: #0e7490; }
 
+/* ============ Servicios elegidos (multi-servicio) ============ */
+.lista-elegidos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--vidrio-borde);
+}
+.elegido-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.14), rgba(129, 140, 248, 0.1));
+  border: 1px solid rgba(34, 211, 238, 0.3);
+  color: var(--texto);
+  animation: aparecer 0.25s ease;
+}
+.elegido-chip button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: rgba(2, 6, 23, 0.35);
+  color: var(--texto-suave);
+  transition: all 0.2s;
+}
+.elegido-chip button:hover { background: rgba(248, 113, 113, 0.25); color: var(--rojo); }
+:root[data-tema='claro'] .elegido-chip button { background: rgba(255, 255, 255, 0.7); }
+
 /* ============ Responsive / móvil ============ */
 
 /* Barra superior móvil (oculta en escritorio) */

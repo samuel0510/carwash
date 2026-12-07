@@ -4,36 +4,42 @@ import { IconoSpray, IconoEstacion, IconoDinero, IconoCheck, IconoMas, IconoSpar
 
 export default function TicketForm({ store }) {
   const { data, agregarTicket } = store;
-  const [servicioId, setServicioId] = useState('');
+  const [elegidos, setElegidos] = useState([]);
   const [estacionId, setEstacionId] = useState('');
   const [placa, setPlaca] = useState('');
   const [cliente, setCliente] = useState('');
   const [autoSugerir, setAutoSugerir] = useState(true);
   const [mensaje, setMensaje] = useState(null);
 
-  const servicio = data.servicios.find((s) => s.id === Number(servicioId));
-
   const sugerida = useMemo(
     () => estacionSugerida(data.estaciones, data.tickets),
     [data.estaciones, data.tickets]
   );
 
-  const elegirServicio = (id) => {
-    setServicioId(id);
-    if (autoSugerir && sugerida) setEstacionId(String(sugerida.id));
+  const total = elegidos.reduce((s, x) => s + x.precio, 0);
+
+  const alternarServicio = (s) => {
+    setElegidos((prev) => {
+      const ya = prev.find((x) => x.id === s.id);
+      if (ya) return prev.filter((x) => x.id !== s.id);
+      if (prev.length === 0 && autoSugerir && sugerida) setEstacionId(String(sugerida.id));
+      return [...prev, s];
+    });
   };
 
   const registrar = (e) => {
     e.preventDefault();
     const estacion = data.estaciones.find((x) => x.id === Number(estacionId));
-    if (!servicio || !estacion) {
-      setMensaje({ tipo: 'error', texto: 'Elige un servicio y una estación.' });
+    if (elegidos.length === 0 || !estacion) {
+      setMensaje({ tipo: 'error', texto: 'Elige al menos un servicio y una estación.' });
       return;
     }
+    const detalles = elegidos.map((s) => ({ id: s.id, nombre: s.nombre, precio: s.precio, duracion: s.duracion ?? null }));
     agregarTicket({
-      servicioNombre: servicio.nombre,
-      servicioId: servicio.id,
-      precio: servicio.precio,
+      servicios: detalles,
+      servicioId: detalles[0].id,
+      servicioNombre: detalles.map((d) => d.nombre).join(' + '),
+      precio: total,
       estacionId: estacion.id,
       estacionEmpleado: estacion.empleado,
       placa: placa.trim(),
@@ -41,36 +47,52 @@ export default function TicketForm({ store }) {
     });
     setMensaje({
       tipo: 'ok',
-      texto: `Ticket #${data.contadorTickets + 1} — ${servicio.nombre} — $${servicio.precio} — Estación ${estacion.id} (${estacion.empleado})`
+      texto: `Ticket #${data.contadorTickets + 1} — ${detalles.map((d) => d.nombre).join(' + ')} — $${total} — Estación ${estacion.id} (${estacion.empleado})`
     });
-    setServicioId('');
+    setElegidos([]);
     setEstacionId('');
     setPlaca('');
     setCliente('');
   };
 
   return (
-    <form className="ticket-form" onSubmit={registrar}>
+    <form onSubmit={registrar}>
       <div className="tarjeta">
         <h3>
           <span className="con-icono"><IconoSpray width={16} height={16} /></span>
-          Tipo de servicio
+          Servicios — puedes combinar varios en un mismo ticket
         </h3>
         <div className="servicios-grid">
-          {data.servicios.map((s) => (
-            <button
-              type="button"
-              key={s.id}
-              className={Number(servicioId) === s.id ? 'servicio elegido' : 'servicio'}
-              onClick={() => elegirServicio(s.id)}
-            >
-              <span className="nombre">{s.nombre}</span>
-              <span className="precio">${s.precio}</span>
-              {s.duracion ? <span className="duracion">~{s.duracion} min</span> : null}
-              <span className="check"><IconoCheck width={14} height={14} strokeWidth={2.5} /></span>
-            </button>
-          ))}
+          {data.servicios.map((s) => {
+            const activo = elegidos.some((x) => x.id === s.id);
+            return (
+              <button
+                type="button"
+                key={s.id}
+                className={activo ? 'servicio elegido' : 'servicio'}
+                onClick={() => alternarServicio(s)}
+              >
+                <span className="nombre">{s.nombre}</span>
+                <span className="precio">${s.precio}</span>
+                {s.duracion ? <span className="duracion">~{s.duracion} min</span> : null}
+                <span className="check"><IconoCheck width={14} height={14} strokeWidth={2.5} /></span>
+              </button>
+            );
+          })}
         </div>
+
+        {elegidos.length > 0 && (
+          <div className="lista-elegidos">
+            {elegidos.map((s) => (
+              <span className="elegido-chip" key={s.id}>
+                {s.nombre} · ${s.precio}
+                <button type="button" onClick={() => alternarServicio(s)} title="Quitar">
+                  <IconoX width={13} height={13} />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="tarjeta">
@@ -94,10 +116,7 @@ export default function TicketForm({ store }) {
         </label>
 
         <div className="selects">
-          <select
-            value={estacionId}
-            onChange={(e) => setEstacionId(e.target.value)}
-          >
+          <select value={estacionId} onChange={(e) => setEstacionId(e.target.value)}>
             <option value="">— Selecciona estación —</option>
             {data.estaciones.map((e) => (
               <option key={e.id} value={e.id}>
@@ -106,11 +125,7 @@ export default function TicketForm({ store }) {
             ))}
           </select>
           {autoSugerir && sugerida && (
-            <button
-              type="button"
-              className="secundario"
-              onClick={() => setEstacionId(String(sugerida.id))}
-            >
+            <button type="button" className="secundario" onClick={() => setEstacionId(String(sugerida.id))}>
               <IconoSparkle width={15} height={15} />
               Sugerir (Est. {sugerida.id})
             </button>
@@ -137,20 +152,18 @@ export default function TicketForm({ store }) {
       <div className="tarjeta" style={{ background: 'linear-gradient(135deg, rgba(34,211,238,0.06), rgba(129,140,248,0.05))' }}>
         <div className="monto">
           <span style={{ color: 'var(--texto-suave)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <IconoDinero width={20} height={20} /> Monto a cobrar
+            <IconoDinero width={20} height={20} /> Monto a cobrar {elegidos.length > 1 ? `(${elegidos.length} servicios)` : ''}
           </span>
-          <b>{servicio ? `$${servicio.precio}` : '—'}</b>
+          <b>${total || '—'}</b>
         </div>
-        <button className="principal" type="submit" disabled={!servicio}>
+        <button className="principal" type="submit" disabled={elegidos.length === 0}>
           <IconoMas width={17} height={17} strokeWidth={2.4} />
           Registrar ticket
         </button>
 
         {mensaje && (
           <div className={mensaje.tipo === 'ok' ? 'alerta ok' : 'alerta error'}>
-            {mensaje.tipo === 'ok'
-              ? <IconoCheck width={18} height={18} />
-              : <IconoX width={18} height={18} />}
+            {mensaje.tipo === 'ok' ? <IconoCheck width={18} height={18} /> : <IconoX width={18} height={18} />}
             {mensaje.texto}
           </div>
         )}

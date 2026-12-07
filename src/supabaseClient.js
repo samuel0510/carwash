@@ -63,17 +63,23 @@ export async function cargarDesdeSupabase() {
   let siguiente = 1;
   const { data: tks, error: e3 } = await sb.from('tickets').select('*').order('id', { ascending: false }).limit(5000);
   if (e3) throw new Error('tickets: ' + e3.message);
-  tickets = (tks || []).map((t) => ({
-    id: t.id,
-    fecha: t.fecha,
-    servicioId: t.servicio_id,
-    servicioNombre: t.servicio_nombre,
-    precio: Number(t.precio),
-    estacionId: t.estacion_id,
-    estacionEmpleado: t.estacion_empleado,
-    placa: t.placa,
-    cliente: t.cliente
-  }));
+  tickets = (tks || []).map((t) => {
+    const servicios = (t.detalles && t.detalles.length)
+      ? t.detalles
+      : [{ id: t.servicio_id, nombre: t.servicio_nombre, precio: Number(t.precio), duracion: null }];
+    return {
+      id: t.id,
+      fecha: t.fecha,
+      servicios,
+      servicioId: t.servicio_id,
+      servicioNombre: servicios.map((s) => s.nombre).join(' + '),
+      precio: Number(t.precio),
+      estacionId: t.estacion_id,
+      estacionEmpleado: t.estacion_empleado,
+      placa: t.placa,
+      cliente: t.cliente
+    };
+  });
   siguiente = tickets.reduce((m, t) => Math.max(m, t.id), 0) + 1;
 
   return {
