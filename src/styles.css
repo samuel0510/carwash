@@ -676,8 +676,41 @@ button.peligro:hover { background: rgba(248, 113, 113, 0.18); transform: scale(1
 }
 :root[data-tema='claro'] .fecha-caja { background: rgba(255, 255, 255, 0.7); }
 .fecha-caja:hover { border-color: rgba(34, 211, 238, 0.4); }
+.fecha-caja > svg { color: var(--acento); flex-shrink: 0; }
 .fecha-caja label { font-size: 13px; color: var(--texto-suave); cursor: pointer; }
-.fecha-caja input { padding: 6px 10px; font-size: 13.5px; }
+.fecha-caja input {
+  position: relative;
+  padding: 6px 10px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+/* El ícono nativo del calendario se estira sobre todo el campo (respaldo si no hay showPicker) */
+.fecha-caja input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  opacity: 0;
+  cursor: pointer;
+}
+.fecha-limpiar {
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(248, 113, 113, 0.12);
+  color: var(--rojo);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.fecha-limpiar:hover { background: rgba(248, 113, 113, 0.25); }
+
+.boton-excel { border-color: rgba(52, 211, 153, 0.35); }
+.boton-excel svg { color: var(--verde); }
+.boton-excel:hover { border-color: var(--verde); background: rgba(52, 211, 153, 0.1); }
 
 .tarifa-caja {
   display: inline-flex;

@@ -88,6 +88,22 @@ export const IconoEstacion = (p) => (
   </svg>
 );
 
+export const IconoCalendario = (p) => (
+  <svg {...base(p)}>
+    <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+    <path d="M3.5 10h17M8 3v4M16 3v4" />
+    <path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" strokeWidth="2.4" />
+  </svg>
+);
+
+export const IconoExcel = (p) => (
+  <svg {...base(p)}>
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" />
+    <path d="M14 3v5h5" />
+    <path d="M9 12l4 5M13 12l-4 5" />
+  </svg>
+);
+
 export const IconoNube = (p) => (
   <svg {...base(p)}>
     <path d="M17.5 18a4.5 4.5 0 0 0 .3-9 6 6 0 0 0-11.4-1.6A4 4 0 0 0 7 18h10.5z" />

@@ -1,19 +1,42 @@
 import React, { useState, useMemo } from 'react';
 import { resumenPorEstacion } from './store.js';
-import { IconoGrafica, IconoDescargar, IconoDinero, IconoEstacion, IconoTicket, IconoHistorial } from './Icons.jsx';
+import { IconoGrafica, IconoExcel, IconoDinero, IconoEstacion, IconoTicket, IconoHistorial, IconoCalendario } from './Icons.jsx';
+import { crearXlsx, descargarBlob } from './excel.js';
 
-// Hace que el calendario se abra al hacer clic en cualquier parte del campo
+function abrir(input) {
+  if (!input) return;
+  try { input.showPicker(); } catch { input.focus(); }
+}
+
+// El calendario se abre con un clic en cualquier parte de la caja
 function CampoFecha({ etiqueta, valor, cambiar }) {
   return (
-    <span className="fecha-caja" onClick={(e) => {
-      const inp = e.currentTarget.querySelector('input');
-      if (inp) try { inp.showPicker(); } catch { /* ignorar */ }
-    }}>
+    <span
+      className="fecha-caja"
+      onMouseDown={(e) => {
+        // Evita que el clic seleccione día/mes/año en vez de abrir el calendario
+        e.preventDefault();
+        abrir(e.currentTarget.querySelector('input'));
+      }}
+    >
+      <IconoCalendario width={16} height={16} />
       <label>{etiqueta}</label>
-      <input type="date" value={valor} onChange={(e) => cambiar(e.target.value)} onClick={(e) => e.stopPropagation()} />
+      <input type="date" value={valor} onChange={(e) => cambiar(e.target.value)} />
+      {valor && (
+        <button
+          type="button"
+          className="fecha-limpiar"
+          title="Quitar fecha"
+          onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); cambiar(''); }}
+        >×</button>
+      )}
     </span>
   );
 }
+
+const fmtFecha = (iso) => new Date(iso).toLocaleDateString('es');
+const fmtHora = (iso) => new Date(iso).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+const redondear = (n) => Math.round(n * 100) / 100;
 
 export default function EstacionesView({ store, resumenHoy }) {
   const { data } = store;
@@ -38,30 +61,75 @@ export default function EstacionesView({ store, resumenHoy }) {
     : totalTickets * tarifa);
   const etiquetaComision = modoComision === 'porcentaje' ? `${tarifa}% del monto` : `$${tarifa}/ticket`;
 
-  const exportarCSV = async () => {
-    const cab = ['Estación', 'Empleado', 'Tickets', 'Monto ($)', `Comisión (${etiquetaComision})`, 'Detalle de servicios'];
-    const filas = resumen.map((r) => [
-      `Estación ${r.id}`,
-      r.empleado,
-      r.cantidad,
-      r.monto,
-      comisionDe(r).toFixed(2),
-      Object.entries(r.porServicio).map(([n, c]) => `${n} x${c}`).join('; ')
-    ]);
-    filas.push(['TOTAL', '', totalTickets, totalGeneral, comisionTotal.toFixed(2), '']);
-    const csv = [cab, ...filas].map((f) => f.join(',')).join('\n');
-    if (window.carwashAPI) {
-      const r = await window.carwashAPI.exportCSV(csv, 'reporte-estaciones.csv');
-      if (r.ok) alert('Exportado a: ' + r.path);
-    } else {
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'reporte-estaciones.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
+  const exportarExcel = () => {
+    const d0 = desde ? new Date(desde + 'T00:00:00') : null;
+    const d1 = hasta ? new Date(hasta + 'T23:59:59') : null;
+    const ticketsRango = data.tickets
+      .filter((t) => {
+        const f = new Date(t.fecha);
+        return (!d0 || f >= d0) && (!d1 || f <= d1);
+      })
+      .sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+
+    const comisionTicket = (t) => (modoComision === 'porcentaje' ? (t.precio * tarifa) / 100 : tarifa);
+    const tituloComision = `Comisión (${etiquetaComision})`;
+
+    const hojaResumen = {
+      nombre: 'Pagos por estación',
+      columnas: [
+        { titulo: 'Estación', ancho: 11 },
+        { titulo: 'Empleado', ancho: 22 },
+        { titulo: 'Tickets', ancho: 10 },
+        { titulo: 'Monto', ancho: 14, moneda: true },
+        { titulo: tituloComision, ancho: 24, moneda: true },
+        { titulo: 'Servicios realizados', ancho: 50 }
+      ],
+      filas: resumen.map((r) => [
+        r.id,
+        r.empleado,
+        r.cantidad,
+        r.monto,
+        redondear(comisionDe(r)),
+        Object.entries(r.porServicio).map(([n, c]) => `${n} x${c}`).join(', ')
+      ]),
+      total: ['TOTAL', '', totalTickets, totalGeneral, redondear(comisionTotal), '']
+    };
+
+    const hojaDetalle = {
+      nombre: 'Detalle de tickets',
+      columnas: [
+        { titulo: 'Ticket', ancho: 9 },
+        { titulo: 'Fecha', ancho: 12 },
+        { titulo: 'Hora', ancho: 9 },
+        { titulo: 'Estación', ancho: 10 },
+        { titulo: 'Empleado', ancho: 20 },
+        { titulo: 'Servicios', ancho: 40 },
+        { titulo: 'Placa', ancho: 12 },
+        { titulo: 'Cliente', ancho: 20 },
+        { titulo: 'Monto', ancho: 13, moneda: true },
+        { titulo: tituloComision, ancho: 24, moneda: true }
+      ],
+      filas: ticketsRango.map((t) => [
+        t.id,
+        fmtFecha(t.fecha),
+        fmtHora(t.fecha),
+        t.estacionId,
+        t.estacionEmpleado || '',
+        (t.servicios && t.servicios.length ? t.servicios.map((s) => s.nombre).join(' + ') : t.servicioNombre),
+        t.placa || '',
+        t.cliente || '',
+        t.precio,
+        redondear(comisionTicket(t))
+      ]),
+      total: [
+        'TOTAL', '', '', '', '', `${ticketsRango.length} tickets`, '', '',
+        ticketsRango.reduce((s, t) => s + t.precio, 0),
+        redondear(ticketsRango.reduce((s, t) => s + comisionTicket(t), 0))
+      ]
+    };
+
+    const rango = desde || hasta ? `_${desde || 'inicio'}_a_${hasta || 'hoy'}` : '_completo';
+    descargarBlob(crearXlsx([hojaResumen, hojaDetalle]), `reporte-carwash${rango}.xlsx`);
   };
 
   return (
@@ -106,9 +174,9 @@ export default function EstacionesView({ store, resumenHoy }) {
               onChange={(e) => setTarifa(Number(e.target.value))}
             />
           </span>
-          <button className="secundario" onClick={exportarCSV}>
-            <IconoDescargar width={15} height={15} />
-            Exportar CSV
+          <button className="secundario boton-excel" onClick={exportarExcel}>
+            <IconoExcel width={15} height={15} />
+            Exportar Excel
           </button>
         </div>
 
