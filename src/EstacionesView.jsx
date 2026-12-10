@@ -60,6 +60,7 @@ export default function EstacionesView({ store, resumenHoy }) {
     ? (totalGeneral * tarifa) / 100
     : totalTickets * tarifa);
   const etiquetaComision = modoComision === 'porcentaje' ? `${tarifa}% del monto` : `$${tarifa}/ticket`;
+  const maxTarifa = modoComision === 'porcentaje' ? 100 : 500;
 
   const exportarExcel = () => {
     const d0 = desde ? new Date(desde + 'T00:00:00') : null;
@@ -149,27 +150,51 @@ export default function EstacionesView({ store, resumenHoy }) {
           </button>
           <label>
             Comisión:
-            <select value={modoComision} onChange={(e) => setModoComision(e.target.value)}>
+            <select
+              value={modoComision}
+              onChange={(e) => {
+                const modo = e.target.value;
+                setModoComision(modo);
+                setTarifa((t) => Math.min(t, modo === 'porcentaje' ? 100 : 500));
+              }}
+            >
               <option value="porcentaje">Porcentaje del monto</option>
               <option value="fijo">Monto fijo por ticket</option>
             </select>
           </label>
           <span className="tarifa-caja">
+            <span className="tarifa-control">
+              <button
+                type="button"
+                className="tarifa-paso"
+                aria-label="Bajar 1"
+                onClick={() => setTarifa((t) => Math.max(0, t - 1))}
+              >−</button>
+              <input
+                className="tarifa-num"
+                type="number"
+                inputMode="numeric"
+                min="0"
+                max={maxTarifa}
+                value={tarifa}
+                onChange={(e) => setTarifa(Math.min(maxTarifa, Math.max(0, Number(e.target.value) || 0)))}
+              />
+              <b style={{ color: 'var(--ambar)' }}>
+                {modoComision === 'porcentaje' ? '%' : '$'}
+              </b>
+              <button
+                type="button"
+                className="tarifa-paso"
+                aria-label="Subir 1"
+                onClick={() => setTarifa((t) => Math.min(maxTarifa, t + 1))}
+              >+</button>
+            </span>
             <input
-              className="tarifa-num"
-              type="number"
-              min="0"
-              max={modoComision === 'porcentaje' ? 100 : 500}
-              value={tarifa}
-              onChange={(e) => setTarifa(Math.max(0, Number(e.target.value) || 0))}
-            />
-            <b style={{ color: 'var(--ambar)' }}>
-              {modoComision === 'porcentaje' ? '%' : '$'}
-            </b>
-            <input
+              className="tarifa-barra"
               type="range"
               min="0"
-              max={modoComision === 'porcentaje' ? 100 : 500}
+              max={maxTarifa}
+              step="1"
               value={tarifa}
               onChange={(e) => setTarifa(Number(e.target.value))}
             />
