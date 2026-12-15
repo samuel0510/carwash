@@ -10,6 +10,7 @@
   gap: 24px;
   padding: 40px clamp(20px, 5vw, 72px);
   overflow: hidden;
+  overflow: clip;   /* a diferencia de hidden, tampoco se puede desplazar por código o al enfocar */
   isolation: isolate;
   background:
     radial-gradient(900px 600px at 10% 10%, rgba(34, 211, 238, 0.18), transparent 60%),
@@ -24,7 +25,7 @@
 }
 
 /* ---------- Olas del fondo ---------- */
-.lv-fondo { position: absolute; inset: 0; z-index: -2; pointer-events: none; }
+.lv-fondo { position: absolute; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; }
 .lv-onda {
   position: absolute;
   left: -50%;
@@ -39,7 +40,7 @@
 @keyframes lvOla { to { transform: rotate(360deg); } }
 
 /* ---------- Burbujas ---------- */
-.lv-burbujas { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.lv-burbujas { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .lv-burbujas span {
   position: absolute;
   bottom: -60px;
@@ -507,15 +508,22 @@
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .lv {
-    grid-template-columns: 1fr;
+    /* minmax(0, 1fr): la columna nunca crece más que la pantalla */
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
     align-content: start;
     gap: 46px;
     padding: 22px 16px 32px;
   }
+  .lv-lado-escena, .lv-lado-form { width: 100%; min-width: 0; }
   .lv-lado-escena { align-items: center; gap: 16px; }
   .lv-tema { top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 12px; }
-  .lv-marca { padding: 0 40px; }
-  .lv-marca h1 { font-size: 28px; }
+  .lv-marca { max-width: calc(100% - 84px); gap: 11px; }
+  .lv-logo { width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0; }
+  .lv-marca h1 { font-size: 25px; }
+  .lv-marca p { font-size: 10.5px; letter-spacing: 1px; margin-top: 4px; }
+  .lv-escena { max-width: 100%; }
+  .lv-tarjeta { width: 100%; max-width: 420px; }
   .lv-escena { height: 190px; border-radius: 22px; }
   .lv-auto { width: 180px; margin-left: -90px; bottom: 20px; }
   .lv-cepillo { height: 100px; width: 22px; }

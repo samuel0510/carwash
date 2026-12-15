@@ -72,11 +72,34 @@ app.whenReady().then(async () => {
   await win.webContents.reload(); await esperar(1800);
   r.push('Sesion tras recargar: ' + await js(`!!document.querySelector('.sidebar')`));
 
-  // Vista móvil del login
+  // Vista móvil del login en celulares angostos (360 px es lo común en Android)
   await js(`document.querySelector('.usuario-chip button').click()`); await esperar(800);
-  win.setContentSize(390, 844); await esperar(3200);
-  await captura('prueba-login-movil.png');
-  r.push('Movil sin desborde horizontal: ' + await js(`document.documentElement.scrollWidth <= window.innerWidth`));
+  const desbordes = [];
+  for (const ancho of [320, 360, 390]) {
+    win.setContentSize(ancho, 800); await esperar(700);
+    // Enfoca el campo como hace el celular y mide si algo se sale o se desplaza
+    const m = await js(`(() => {
+      document.querySelector('.lv-campo input').focus();
+      const lv = document.querySelector('.lv');
+      const t = document.querySelector('.lv-tarjeta').getBoundingClientRect();
+      const e = document.querySelector('.lv-escena').getBoundingClientRect();
+      return {
+        desborde: lv.scrollWidth - lv.clientWidth,
+        desplazado: lv.scrollLeft,
+        tarjetaIzq: Math.round(t.left), tarjetaDer: Math.round(window.innerWidth - t.right),
+        escenaIzq: Math.round(e.left), escenaDer: Math.round(window.innerWidth - e.right)
+      };
+    })()`);
+    desbordes.push(`${ancho}px -> ${JSON.stringify(m)}`);
+    if (ancho === 360) { await esperar(2600); await captura('prueba-login-movil.png'); }
+  }
+  r.push('Medidas movil:\n  ' + desbordes.join('\n  '));
+  const movilOk = desbordes.every((d) => /"desborde":0,"desplazado":0/.test(d));
+  r.push('Movil sin desborde horizontal: ' + movilOk);
+  if (!movilOk) {
+    console.log(r.join('\n'));
+    throw new Error('Hay desborde horizontal en movil');
+  }
 
   console.log(r.join('\n'));
   console.log('OK prueba login');
