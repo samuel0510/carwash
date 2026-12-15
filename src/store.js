@@ -57,6 +57,8 @@ function normalizar(data) {
 }
 
 function guardarLocal(data) {
+  // Con nube, Supabase es la fuente de verdad y no se dejan datos en el navegador
+  if (getConfig()) return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch { /* ignorar */ }

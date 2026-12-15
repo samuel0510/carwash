@@ -30,22 +30,25 @@ create table if not exists tickets (
 create index if not exists idx_tickets_fecha on tickets (fecha desc);
 create index if not exists idx_tickets_estacion on tickets (estacion_id);
 
--- Seguridad (RLS): acceso anónimo total, uso interno del negocio
+-- Seguridad (RLS): solo usuarios que iniciaron sesión (Supabase Auth).
+-- La anon key sola no da acceso. Crea los usuarios en Authentication > Users
+-- y desactiva "Allow new users to sign up" para que nadie se registre solo.
+-- Volver a ejecutar este SQL reemplaza las políticas antiguas de acceso anónimo.
 alter table servicios  enable row level security;
 alter table estaciones enable row level security;
 alter table tickets    enable row level security;
 
 drop policy if exists "acceso_total_servicios" on servicios;
 create policy "acceso_total_servicios" on servicios
-  for all to anon using (true) with check (true);
+  for all to authenticated using (true) with check (true);
 
 drop policy if exists "acceso_total_estaciones" on estaciones;
 create policy "acceso_total_estaciones" on estaciones
-  for all to anon using (true) with check (true);
+  for all to authenticated using (true) with check (true);
 
 drop policy if exists "acceso_total_tickets" on tickets;
 create policy "acceso_total_tickets" on tickets
-  for all to anon using (true) with check (true);
+  for all to authenticated using (true) with check (true);
 
 -- Datos iniciales (solo si las tablas están vacías)
 insert into servicios (id, nombre, precio, duracion) values

@@ -708,6 +708,58 @@ button.peligro:hover { background: rgba(248, 113, 113, 0.18); transform: scale(1
 }
 .fecha-limpiar:hover { background: rgba(248, 113, 113, 0.25); }
 
+/* ============ Usuario en la barra lateral ============ */
+.usuario-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 8px 8px 10px;
+  border-radius: 14px;
+  background: var(--vidrio);
+  border: 1px solid var(--vidrio-borde);
+  min-width: 0;
+}
+.usuario-avatar {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--degradado);
+  color: #06121f;
+}
+.usuario-nombre {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.usuario-chip button {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--texto-suave);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.usuario-chip button:hover { color: var(--rojo); background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.3); }
+
+@media (min-width: 821px) and (max-width: 1100px) {
+  .usuario-nombre, .usuario-avatar { display: none; }
+  .usuario-chip { justify-content: center; padding: 6px; }
+}
+@media (max-width: 420px) {
+  .marca-min b { display: none; }
+}
+
 /* ============ Ticket impreso (80 mm) ============ */
 #zona-impresion { display: none; }
 

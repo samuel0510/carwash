@@ -88,6 +88,42 @@ export const IconoEstacion = (p) => (
   </svg>
 );
 
+export const IconoUsuario = (p) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 20.5c1.4-3.6 4.4-5.5 8-5.5s6.6 1.9 8 5.5" />
+  </svg>
+);
+
+export const IconoCandado = (p) => (
+  <svg {...base(p)}>
+    <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+    <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+    <path d="M12 14.5v2.5" />
+  </svg>
+);
+
+export const IconoOjo = (p) => (
+  <svg {...base(p)}>
+    <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
+
+export const IconoOjoTachado = (p) => (
+  <svg {...base(p)}>
+    <path d="M10.6 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.4M6.3 6.9A16.4 16.4 0 0 0 2.5 12s3.5 6.5 9.5 6.5a9 9 0 0 0 4.4-1.1" />
+    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18" />
+  </svg>
+);
+
+export const IconoSalir = (p) => (
+  <svg {...base(p)}>
+    <path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14" />
+    <path d="M10 16.5L5.5 12 10 7.5M5.5 12H15" />
+  </svg>
+);
+
 export const IconoCompartir = (p) => (
   <svg {...base(p)}>
     <circle cx="18" cy="5.5" r="2.5" />

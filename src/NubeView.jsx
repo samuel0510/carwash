@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { getConfig, guardarConfig, borrarConfig, probarConexion } from './supabaseClient.js';
 import { SCHEMA_SQL } from './schemaSql.js';
 import { IconoNube, IconoCheck, IconoX, IconoDescargar } from './Icons.jsx';
-
-const SCHEMA_URL = 'supabase-schema.sql (incluido en la carpeta del proyecto)';
+import { salir, olvidarNubeEnEsteDispositivo } from './auth.js';
 
 export default function NubeView({ store }) {
   const [url, setUrl] = useState(() => getConfig()?.url || '');
@@ -30,20 +29,26 @@ export default function NubeView({ store }) {
     const r = await probarConexion();
     setProbando(false);
     if (r.ok) {
-      setEstado({ ok: true, texto: 'Conexión correcta. Sincronizando datos…' });
-      store.activarNube();
-      await store.recargarDesdeNube();
-      setEstado({ ok: true, texto: 'Conectado a Supabase. Todos los dispositivos comparten la misma base de datos.' });
+      if (store.modoNube) {
+        // Ya había sesión en la nube: solo se actualizaron las credenciales
+        await store.recargarDesdeNube();
+        setEstado({ ok: true, texto: 'Credenciales actualizadas.' });
+        return;
+      }
+      // Recién conectado: hay que entrar con un usuario de Supabase
+      await salir();
+      setEstado({ ok: true, texto: 'Conexión correcta. Ahora inicia sesión con un usuario creado en Supabase…' });
+      setTimeout(() => window.location.reload(), 1800);
     } else {
+      borrarConfig();
       setEstado({ ok: false, texto: r.error });
     }
   };
 
   const desconectar = async () => {
-    borrarConfig();
-    setUrl(''); setAnonKey('');
-    store.desactivarNube();
-    setEstado({ ok: true, texto: 'Modo local: los datos se guardan solo en este dispositivo.' });
+    if (!window.confirm('Este dispositivo pasará a modo local y se cerrará la sesión. Los datos en la nube no se borran. ¿Continuar?')) return;
+    await salir();
+    olvidarNubeEnEsteDispositivo();
     window.location.reload();
   };
 
@@ -132,12 +137,17 @@ export default function NubeView({ store }) {
             pega el contenido del archivo <b>supabase-schema.sql</b> de esta carpeta y pulsa <b>Run</b>.
           </li>
           <li>
-            Ve a <b>Project Settings → API</b>. Copia el <b>Project URL</b> y la
-            <b> anon public key</b>, pégalos en el formulario de la izquierda y conecta.
+            Crea los usuarios del negocio en <b>Authentication → Users → Add user → Create new user</b>,
+            con correo y contraseña, y marca <b>Auto Confirm User</b>.
           </li>
           <li>
-            Listo: todos los dispositivos que usen estas mismas credenciales compartirán
-            los servicios, estaciones, tickets y reportes.
+            En <b>Authentication → Sign In / Providers</b> desactiva <b>Allow new users to sign up</b>.
+            Así nadie puede crearse una cuenta por su cuenta.
+          </li>
+          <li>
+            Ve a <b>Project Settings → API</b>. Copia el <b>Project URL</b> y la
+            <b> anon public key</b>, pégalos en el formulario de la izquierda y conecta.
+            La app te pedirá iniciar sesión con uno de los usuarios creados.
           </li>
         </ol>
 
@@ -164,8 +174,9 @@ export default function NubeView({ store }) {
         {mostrarSQL && <pre className="sql-pre">{SCHEMA_SQL}</pre>}
 
         <small className="ayuda">
-          Nota de seguridad: las políticas incluidas permiten acceso con la clave anónima.
-          Es adecuado para uso interno del negocio; no publiques la clave en sitios públicos.
+          Seguridad: la base de datos solo responde a usuarios que iniciaron sesión. La anon key sola
+          no da acceso a los datos. Si ya habías creado la base con una versión anterior, vuelve a
+          ejecutar el SQL: reemplaza las políticas antiguas de acceso anónimo.
         </small>
       </div>
     </div>

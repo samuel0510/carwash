@@ -6,6 +6,9 @@ import ServiciosView from './ServiciosView.jsx';
 import HistorialView from './HistorialView.jsx';
 import { IconoTicket, IconoGrafica, IconoSpray, IconoHistorial, IconoCarro, IconoDinero, IconoSol, IconoLuna, IconoNube } from './Icons.jsx';
 import NubeView from './NubeView.jsx';
+import Login from './Login.jsx';
+import { sesionActual, salir } from './auth.js';
+import { IconoSalir, IconoUsuario } from './Icons.jsx';
 
 const VISTAS = [
   { id: 'ticket', nombre: 'Nuevo Ticket', corto: 'Ticket', icono: IconoTicket },
@@ -24,14 +27,32 @@ const SUBTITULOS = {
 };
 
 export default function App() {
-  const store = useCarwashStore();
-  const [vista, setVista] = useState('ticket');
   const [tema, setTema] = useState(() => localStorage.getItem('carwash-tema') || 'oscuro');
+  const [sesion, setSesion] = useState(undefined); // undefined = comprobando
 
   useEffect(() => {
     document.documentElement.dataset.tema = tema;
     localStorage.setItem('carwash-tema', tema);
   }, [tema]);
+
+  useEffect(() => {
+    sesionActual().then((s) => setSesion(s || null)).catch(() => setSesion(null));
+  }, []);
+
+  if (sesion === undefined) return <div className="cargando">Cargando…</div>;
+  if (!sesion) return <Login onEntrar={setSesion} tema={tema} setTema={setTema} />;
+
+  const cerrarSesion = async () => {
+    await salir();
+    setSesion(null);
+  };
+
+  return <Panel usuario={sesion} onSalir={cerrarSesion} tema={tema} setTema={setTema} />;
+}
+
+function Panel({ usuario, onSalir, tema, setTema }) {
+  const store = useCarwashStore();
+  const [vista, setVista] = useState('ticket');
 
   if (!store.data) return <div className="cargando">Cargando…</div>;
 
@@ -61,6 +82,9 @@ export default function App() {
           <span className="chip verde"><IconoDinero width={13} height={13} /> ${totalHoy}</span>
           <button className="tema-switch tema-switch-min" onClick={() => setTema(tema === 'oscuro' ? 'claro' : 'oscuro')} title="Cambiar tema">
             {tema === 'oscuro' ? <IconoSol width={15} height={15} /> : <IconoLuna width={15} height={15} />}
+          </button>
+          <button className="tema-switch tema-switch-min" onClick={onSalir} title={`Cerrar sesión (${usuario.nombre})`} aria-label="Cerrar sesión">
+            <IconoSalir width={15} height={15} />
           </button>
         </div>
       </header>
@@ -92,6 +116,13 @@ export default function App() {
         </nav>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="usuario-chip" title={usuario.nombre}>
+            <span className="usuario-avatar"><IconoUsuario width={16} height={16} /></span>
+            <span className="usuario-nombre">{usuario.nombre}</span>
+            <button type="button" onClick={onSalir} title="Cerrar sesión" aria-label="Cerrar sesión">
+              <IconoSalir width={16} height={16} />
+            </button>
+          </div>
           <button
             type="button"
             className="tema-switch"
